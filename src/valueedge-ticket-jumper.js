@@ -153,7 +153,12 @@ class TicketJumper {
 		input.disabled = true;
 
 		try {
-			const url = `${this.apiEndpoint}/api/v1/findByAnyTicketId?id=${ticketId}`;
+			const url = veInatorTrackingUrl(
+				`${this.apiEndpoint}/api/v1/findByAnyTicketId`,
+				"ticket-jumper",
+				"ticket-lookup"
+			);
+			url.searchParams.set("id", ticketId);
 			const response = await fetch(url);
 
 			if (response.ok) {

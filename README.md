@@ -123,6 +123,18 @@
 						only appears when the backend is reachable, so it never shows up if the
 						service is offline.
 					</p>
+					<p class="fs-4">ve-inator request attribution</p>
+					<p>
+						Backend requests include <code>utm_source=valueedge-beautifier</code> and
+						<code>utm_medium=browser-extension</code> in the query string. Group by
+						<code>utm_campaign</code> for the feature and <code>utm_content</code> for the
+						trigger:
+					</p>
+					<ul>
+						<li><code>comment-box-improve</code>: <code>healthcheck</code>, <code>load-templates</code>,
+							<code>improve-button</code>, <code>change-template</code>, <code>improve-again</code></li>
+						<li><code>ticket-jumper</code>: <code>ticket-lookup</code></li>
+					</ul>
 				</div>
 			</div>
 			<div class="row">

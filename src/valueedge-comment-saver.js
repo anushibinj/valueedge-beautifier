@@ -8,6 +8,7 @@
 	const PROOFREAD_API_ENDPOINT = `${PROOFREAD_API_BASE_URL}/improve`;
 	const PROOFREAD_HEALTHCHECK_ENDPOINT = `${PROOFREAD_API_BASE_URL}/config/`;
 	const IMPROVE_TEMPLATES_ENDPOINT = `${PROOFREAD_API_BASE_URL}/improve/templates`;
+	const IMPROVE_FEATURE = "comment-box-improve";
 	const PROOFREAD_IMPROVEMENT_TEMPLATE = "proofread_v1"; // fallback default
 
 	// Define unique localStorage key name
@@ -225,7 +226,7 @@
 		try {
 			const controller = new AbortController();
 			const timeoutId = setTimeout(() => controller.abort(), 5000);
-			const res = await fetch(IMPROVE_TEMPLATES_ENDPOINT, {
+			const res = await fetch(veInatorTrackingUrl(IMPROVE_TEMPLATES_ENDPOINT, IMPROVE_FEATURE, "load-templates"), {
 				method: "GET",
 				signal: controller.signal,
 			});
@@ -349,7 +350,7 @@
 		});
 
 		// ---- Improve API call (reusable) ----
-		function runImprove() {
+		function runImprove(action) {
 			if (isPaneEmpty(originalPane)) return;
 			const selectedTemplate = templateSelect.value || PROOFREAD_IMPROVEMENT_TEMPLATE;
 			const selectedTitle = templateSelect.options[templateSelect.selectedIndex]?.text || "Improving";
@@ -366,7 +367,7 @@
 			// long server-side URLs that cause backend timeouts.
 			const { strippedHtml, images } = stripImages(originalPane.innerHTML);
 
-			fetch(PROOFREAD_API_ENDPOINT, {
+			fetch(veInatorTrackingUrl(PROOFREAD_API_ENDPOINT, IMPROVE_FEATURE, action), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -400,7 +401,7 @@
 				});
 		}
 
-		refreshBtn.addEventListener("click", runImprove);
+		refreshBtn.addEventListener("click", () => runImprove("improve-again"));
 
 		// Load templates and populate dropdown, then auto-run if content exists
 		fetchImproveTemplates().then((templates) => {
@@ -431,12 +432,12 @@
 			// Persist the pick and auto-trigger when the user changes the template
 			templateSelect.addEventListener("change", () => {
 				localStorage.setItem(TEMPLATE_KEY, templateSelect.value);
-				if (!isPaneEmpty(originalPane)) runImprove();
+				if (!isPaneEmpty(originalPane)) runImprove("change-template");
 			});
 
 			// Auto-trigger if the comment box already had content
 			if (!isPaneEmpty(originalPane)) {
-				runImprove();
+				runImprove("improve-button");
 			}
 		});
 	}
@@ -448,7 +449,7 @@
 		try {
 			const controller = new AbortController();
 			const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 s timeout
-			const res = await fetch(PROOFREAD_HEALTHCHECK_ENDPOINT, {
+			const res = await fetch(veInatorTrackingUrl(PROOFREAD_HEALTHCHECK_ENDPOINT, IMPROVE_FEATURE, "healthcheck"), {
 				method: "GET",
 				signal: controller.signal,
 			});
